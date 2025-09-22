@@ -87,51 +87,47 @@ export const updateUser = async (req: Request, res: Response) => {
     if (!mongoose.isValidObjectId(id)) {
       return res.status(400).json({ error: { message: "Invalid id" } });
     }
-    const updates: { name?: string; email?: string } = {};
 
-    if (req.body?.name !== undefined) {
-      updates.name = String(req.body.name).trim();
-    }
+    const { name, email, password } = req.body;
 
-    if (req.body?.email !== undefined) {
-      const nextEmail = String(req.body.email).trim().toLowerCase();
-      if (!isValidEmail(nextEmail)) {
-        return res
-          .status(400)
-          .json({ error: { message: "Invalid email format" } });
-      }
-      updates.email = nextEmail;
-    }
-
-    if (Object.keys(updates).length === 0) {
-      return res
-        .status(400)
-        .json({ error: { message: "No fields to update" } });
-    }
+    const updates: { name?: string; email?: string; passwordHash?: string } =
+      {};
+    if (name !== undefined) updates.name = name;
+    if (email !== undefined) updates.email = email;
+    if (password !== undefined)
+      updates.passwordHash = await bcrypt.hash(password, SALT);
 
     const user = await UserModel.findByIdAndUpdate(
       id,
       { $set: updates },
-      { new: true, runValidators: true }
-    );
+      {
+        new: true,
+        runValidators: true,
+      }
+    ).select("name email");
 
     if (!user) {
       return res.status(404).json({ error: { message: "User not found" } });
     }
 
-    return res.json({ data: user });
+    return res.json({
+      data: { id: user._id.toString(), name: user.name, email: user.email },
+    });
   } catch (err: any) {
     if (err?.code === 11000) {
       return res
         .status(409)
         .json({ error: { message: "Email already in use" } });
     }
-    console.error(err);
+    console.error("updateUser error:", {
+      name: err?.name,
+      code: err?.code,
+      message: err?.message,
+      errors: err?.errors,
+    });
     return res
       .status(500)
       .json({ error: { message: "Internal server error" } });
   }
 };
-//Update passwort by id
-
 //Delete user by id, pay attention to tasks assigned to this user

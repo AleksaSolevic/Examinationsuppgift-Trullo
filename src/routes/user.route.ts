@@ -1,4 +1,9 @@
 import { Router } from "express";
+import { validate } from "../middleware/validate.js";
+import {
+  UserCreateSchema,
+  updateUserSchema,
+} from "../validation/user.schemas.js";
 import {
   createUser,
   getUsers,
@@ -10,7 +15,7 @@ import {
 const router = Router();
 
 //create a new user
-router.post("/", createUser);
+router.post("/", validate(UserCreateSchema), createUser);
 
 //get all users
 router.get("/", getUsers);
@@ -19,7 +24,7 @@ router.get("/", getUsers);
 router.get("/:id", getUserById);
 
 //Update user by id
-router.put("/:id", updateUser);
+router.put("/:id", validate(updateUserSchema), updateUser);
 
 //Delete user by id, to be made
 // router.delete("/:id", deleteUser);

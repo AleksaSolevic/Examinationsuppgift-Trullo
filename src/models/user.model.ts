@@ -28,7 +28,7 @@ const userSchema = new Schema(
 );
 //Converting mongoose document to JSON object that can be sent to client
 userSchema.set("toJSON", {
-  versionKey: false, // removes mongoose version key(not usable for client)
+  versionKey: false,
   transform: (_doc, ret) => {
     const { _id, passwordHash, ...rest } = ret as any;
     return { id: _id.toString(), ...rest };

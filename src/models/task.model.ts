@@ -12,7 +12,7 @@ export type TaskStatus = (typeof TASK_STATUSES)[number];
 
 const taskSchema = new Schema(
   {
-    title: { type: String, required: true, trim: true },
+    title: { type: String, trim: true },
     description: { type: String, default: "" },
     status: {
       type: String,
