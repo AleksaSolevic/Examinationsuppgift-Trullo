@@ -9,7 +9,7 @@ import {
   getUsers,
   getUserById,
   updateUser,
-  // deleteUser
+  deleteUser,
 } from "../controllers/user.controller.js";
 
 const router = Router();
@@ -27,6 +27,6 @@ router.get("/:id", getUserById);
 router.put("/:id", validate(updateUserSchema), updateUser);
 
 //Delete user by id, to be made
-// router.delete("/:id", deleteUser);
+router.delete("/:id", deleteUser);
 
 export default router;

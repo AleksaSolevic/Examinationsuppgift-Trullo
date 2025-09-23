@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import { Request, Response } from "express";
 import bcrypt from "bcrypt";
 import { UserModel } from "../models/user.model.js";
-// import { TaskModel } from "../models/task.model.js";
+import { TaskModel } from "../models/task.model.js";
 import { Types } from "mongoose";
 
 //Number of salt rounds for bcrypt
@@ -131,3 +131,30 @@ export const updateUser = async (req: Request, res: Response) => {
   }
 };
 //Delete user by id, pay attention to tasks assigned to this user
+
+export const deleteUser = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: { message: "Invalid id" } });
+    }
+
+    const user = await UserModel.findByIdAndDelete(id);
+    if (!user) {
+      return res.status(404).json({ error: { message: "User not found" } });
+    }
+
+    // Set assignedTo to null for tasks assigned to this user
+    await TaskModel.updateMany(
+      { assignedTo: new Types.ObjectId(id) },
+      { $set: { assignedTo: null } }
+    );
+
+    return res.status(204).send("message: User deleted, tasks unassigned");
+  } catch (err) {
+    console.error(err);
+    return res
+      .status(500)
+      .json({ error: { message: "Internal server error" } });
+  }
+};

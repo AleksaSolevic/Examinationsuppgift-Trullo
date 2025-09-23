@@ -1,18 +1,26 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, Types, HydratedDocument } from "mongoose";
 
-//Can only be one of these values
 export const TASK_STATUSES = [
   "to-do",
   "in progress",
   "blocked",
   "done",
-] as const; //"as const" creates string litetal type from array elements( "to do" | "in progress" | "blocked" | "done")
-
+] as const;
 export type TaskStatus = (typeof TASK_STATUSES)[number];
 
-const taskSchema = new Schema(
+interface Task {
+  title: string;
+  description: string;
+  status: TaskStatus;
+  assignedTo: Types.ObjectId | null;
+  finishedAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+const taskSchema = new Schema<Task>(
   {
-    title: { type: String, trim: true },
+    title: { type: String, trim: true, required: true },
     description: { type: String, default: "" },
     status: {
       type: String,
@@ -21,19 +29,18 @@ const taskSchema = new Schema(
       required: true,
     },
     assignedTo: { type: Schema.Types.ObjectId, ref: "User", default: null },
-    finishedAt: { type: Date, default: null },
+    finishedAt: { type: Date, default: null }, // runtime default null
   },
   { timestamps: true }
 );
 
-//Converting mongoose document to JSON object that can be sent to client, hidding version key and transforming id
-taskSchema.set("toJSON", {
-  versionKey: false,
-  transform: (_doc, ret: any) => {
-    const { _id, ...rest } = ret;
-    return { id: _id.toString(), ...rest };
-  },
+taskSchema.pre("save", function (this: HydratedDocument<Task>, next) {
+  if (this.isModified("status")) {
+    if (this.status === "done" && !this.finishedAt)
+      this.finishedAt = new Date();
+    if (this.status !== "done") this.finishedAt = null;
+  }
+  next();
 });
 
-export type TaskType = mongoose.InferSchemaType<typeof taskSchema>;
-export const TaskModel = mongoose.model<TaskType>("Task", taskSchema);
+export const TaskModel = mongoose.model<Task>("Task", taskSchema);
