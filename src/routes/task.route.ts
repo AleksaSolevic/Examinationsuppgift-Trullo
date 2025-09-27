@@ -4,7 +4,7 @@ import {
   getTasks,
   getTaskById,
   updateTask,
-  // deleteTask,
+  deleteTask,
 } from "../controllers/task.controller.js";
 
 const router = Router();
@@ -21,7 +21,7 @@ router.get("/:id", getTaskById);
 //Update task by id
 router.put("/:id", updateTask);
 
-// //Delete task by id
-// router.delete("/:id", deleteTask);
+//Delete task by id
+router.delete("/:id", deleteTask);
 
 export default router;

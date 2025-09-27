@@ -56,6 +56,7 @@ export const createTask = async (req: Request, res: Response) => {
       .json({ error: { message: "Internal server error" } });
   }
 };
+
 //Get all tasks
 export const getTasks = async (_req: Request, res: Response) => {
   const tasks = await TaskModel.find().populate("assignedTo").lean();
@@ -81,6 +82,7 @@ export const getTaskById = async (req: Request, res: Response) => {
   }
 };
 
+//Update task with id
 export const updateTask = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -114,14 +116,6 @@ export const updateTask = async (req: Request, res: Response) => {
         ? (updates.finishedAt = null)
         : null;
     }
-    // if (finishedAt !== undefined) {
-    //   if (finishedAt !== null && isNaN(Date.parse(finishedAt))) {
-    //     return res
-    //       .status(400)
-    //       .json({ error: { message: "Invalid finishedAt value" } });
-    //   }
-    //   updates.finishedAt = finishedAt ? new Date(finishedAt) : null;
-    // }
     if (assignedTo !== undefined) {
       if (assignedTo !== null) {
         if (!mongoose.isValidObjectId(assignedTo)) {
@@ -155,37 +149,25 @@ export const updateTask = async (req: Request, res: Response) => {
   }
 };
 
-//   {
-//     const { id } = req.params;
+//Delete task by id
+export const deleteTask = async (req: Request, res: Response) => {
+  try {
+    const { id } = req.params;
 
-//     if (!mongoose.isValidObjectId(id))
-//     {
-//       return res.status(400).json({ error: { message: "Invalid id" } });
-//     }
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ error: { message: "Invalid id" } });
+    }
 
-//     const { title, description, status, assignedTo, finishedAt } = req.body;
+    const task = await TaskModel.findByIdAndDelete(id);
+    if (!task) {
+      return res.status(404).json({ error: { message: "Task not found" } });
+    }
 
-//     const updates: {
-//       title?: string;
-//       description?: string;
-//       status?: string;
-//       assignedTo?: string | null;
-//       finishedAt?: Date | null;
-//     } = {};
-
-//     if (title !== undefined) updates.title = String(title).trim();
-//     if (description !== undefined)
-//       updates.description = String(description).trim();
-//     if (status !== undefined)
-//     {
-//       if (!["to-do", "in progress", "blocked", "done"].includes(status))
-//       {
-//         return res
-//           .status(400)
-//           .json({ error: { message: "Invalid status value" } });
-//       }
-//       updates.status = status;
-//     }
-//     if (finishedAt !== undefined)
-//   }
-// }
+    return res.status(200).json({ message: "Task deleted successfully" });
+  } catch (err) {
+    console.error(err);
+    return res
+      .status(500)
+      .json({ error: { message: "Internal server error" } });
+  }
+};

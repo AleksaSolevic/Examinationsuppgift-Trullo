@@ -130,8 +130,8 @@ export const updateUser = async (req: Request, res: Response) => {
       .json({ error: { message: "Internal server error" } });
   }
 };
-//Delete user by id, pay attention to tasks assigned to this user
 
+//Delete user by id, pay attention to tasks assigned to this user
 export const deleteUser = async (req: Request, res: Response) => {
   try {
     const { id } = req.params;
@@ -144,13 +144,14 @@ export const deleteUser = async (req: Request, res: Response) => {
       return res.status(404).json({ error: { message: "User not found" } });
     }
 
-    // Set assignedTo to null for tasks assigned to this user
     await TaskModel.updateMany(
       { assignedTo: new Types.ObjectId(id) },
       { $set: { assignedTo: null } }
     );
 
-    return res.status(204).send("message: User deleted, tasks unassigned");
+    return res
+      .status(200)
+      .send("message: User deleted successfully, tasks unassigned");
   } catch (err) {
     console.error(err);
     return res

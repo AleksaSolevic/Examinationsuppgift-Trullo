@@ -1,16 +1,5 @@
 import mongoose, { Schema, HydratedDocument } from "mongoose";
 
-//Classic way of interface and userSchema, must pay attention on both interface and schema
-// export interface User {
-//   name: string;
-//   email: string;
-// }
-
-// const userSchema = new Schema<User>({
-//   name: { type: String, required: true },
-//   email: { type: String, required: true },
-// });
-
 //Easier and shorter way where model is asynced and creates interface/Inline generics
 const userSchema = new Schema(
   {
@@ -35,11 +24,9 @@ userSchema.set("toJSON", {
   },
 });
 
-export type UserType = mongoose.InferSchemaType<typeof userSchema>; // base (has _id, passwordHash)
-export type UserDoc = HydratedDocument<UserType>; // Mongoose document
+export type UserType = mongoose.InferSchemaType<typeof userSchema>;
+export type UserDoc = HydratedDocument<UserType>;
 
 // DTO (Data Transfer Object), this is the document Im sending to client
 export type UserDTO = Omit<UserType, "passwordHash"> & { id: string };
 export const UserModel = mongoose.model<UserType>("User", userSchema);
-
-//Check/investigate the third option, the best for methods

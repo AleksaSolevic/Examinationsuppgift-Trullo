@@ -6,7 +6,7 @@ export const UserCreateSchema = z.object({
   password: z.string().min(8, "Password min 8 chars"),
 });
 
-// All fields optional for PATCH:
+// All fields are optionl for PUT
 export const updateUserSchema = z
   .object({
     name: z.string().trim().min(2, "Name min 2 chars").max(50).optional(),
